@@ -154,7 +154,17 @@ void OverdrivePedalAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
     {
         auto* channelData = buffer.getWritePointer (channel);
 
-        // ..do something to the data...
+        for (int sample = 0; sample < buffer.getNumSamples(); ++sample)
+        {
+            float input = channelData[sample];
+            
+            // Dry passthrough
+            //channelData[sample] = input;
+            
+            // Distortion effect
+            channelData[sample] = std::tanh(input * 4.0f);
+            
+        }
     }
 }
 
