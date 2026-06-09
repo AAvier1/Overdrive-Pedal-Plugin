@@ -28,6 +28,11 @@ private:
     // This reference is provided as a quick way for your editor to
     // access the processor object that created it.
     OverdrivePedalAudioProcessor& audioProcessor;
+    
+    juce::Slider driveSlider;
+    juce::Label driveLabel;
+    
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> driveAttatchment;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (OverdrivePedalAudioProcessorEditor)
 };

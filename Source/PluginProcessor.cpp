@@ -20,6 +20,7 @@ OverdrivePedalAudioProcessor::OverdrivePedalAudioProcessor()
                        .withOutput ("Output", juce::AudioChannelSet::stereo(), true)
                      #endif
                        )
+                        , apvts (*this, nullptr, "Parameters", createParams())
 #endif
 {
 }
@@ -150,6 +151,9 @@ void OverdrivePedalAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
     // the samples and the outer loop is handling the channels.
     // Alternatively, you can process the samples with the channels
     // interleaved by keeping the same state.
+    
+    float driveAmount = *apvts.getRawParameterValue("DRIVE");
+    
     for (int channel = 0; channel < totalNumInputChannels; ++channel)
     {
         auto* channelData = buffer.getWritePointer (channel);
@@ -162,7 +166,7 @@ void OverdrivePedalAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
             //channelData[sample] = input;
             
             // Distortion effect
-            channelData[sample] = std::tanh(input * 4.0f);
+            channelData[sample] = std::tanh(input * driveAmount);
             
         }
     }
@@ -198,4 +202,13 @@ void OverdrivePedalAudioProcessor::setStateInformation (const void* data, int si
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new OverdrivePedalAudioProcessor();
+}
+
+juce::AudioProcessorValueTreeState:: ParameterLayout OverdrivePedalAudioProcessor::createParams(){
+    std::vector<std::unique_ptr<juce::RangedAudioParameter>> params;
+    
+    //DRIVE KNOB
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"DRIVE", 1}, "Drive", juce::NormalisableRange<float> {0.0f, 4.0f, 0.01f}, 1.0f));
+    
+    return {params.begin(), params.end()};
 }

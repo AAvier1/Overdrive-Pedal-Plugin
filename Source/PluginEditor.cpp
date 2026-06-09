@@ -16,6 +16,23 @@ OverdrivePedalAudioProcessorEditor::OverdrivePedalAudioProcessorEditor (Overdriv
     // Make sure that before the constructor has finished, you've set the
     // editor's size to whatever you need it to be.
     setSize (400, 300);
+    
+    driveSlider.setSliderStyle(juce::Slider::Rotary);
+    driveSlider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 60, 20);
+    
+    addAndMakeVisible(driveSlider);
+    
+    driveLabel.setText("Drive", juce::dontSendNotification);
+    driveLabel.attachToComponent(&driveSlider, false);
+    
+    addAndMakeVisible(driveLabel);
+    
+    //Drive Attatchment
+    driveAttatchment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(
+        audioProcessor.apvts,
+        "DRIVE",
+        driveSlider
+    );
 }
 
 OverdrivePedalAudioProcessorEditor::~OverdrivePedalAudioProcessorEditor()
@@ -37,4 +54,7 @@ void OverdrivePedalAudioProcessorEditor::resized()
 {
     // This is generally where you'll want to lay out the positions of any
     // subcomponents in your editor..
+    
+    //Drive Knob Resize
+    driveSlider.setBounds(40, 40, 100, 100);
 }
